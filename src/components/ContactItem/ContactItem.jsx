@@ -1,28 +1,25 @@
-import { Component } from 'react'
-import "./ContactItem.css";
+import './ContactItem.css';
 
-export class ContactItem extends Component {
+export function ContactItem(props) {
 
-  onItemDelete = (e) => {
+  const onItemDelete = (e) => {
     e.stopPropagation();
-    this.props.onDelete(this.props.contact.id);
+    props.onDelete(props.contact.id);
   }
 
-  onContactEdit = (e) => {
+  const onContactEdit = (e) => {
     e.stopPropagation();
-    this.props.onEdit(this.props.contact);
+    props.onEdit(props.contact);
   }
 
-  render() {
     return (
       <>
-        {<div className="contact-item">
-          <p className="contact-name" onDoubleClick={this.onContactEdit}>{this.props.contact.firstName} {this.props.contact.lastName}</p>
-          <span className="delete-btn" onClick={this.onItemDelete}>X</span>
+        {<div className='contact-item'>
+          <p className='contact-name' onDoubleClick={onContactEdit}>{props.contact.firstName} {props.contact.lastName}</p>
+          <span className='delete-btn' onClick={onItemDelete}>X</span>
         </div>}
       </>
     )
-  }
 }
 
 export default ContactItem;

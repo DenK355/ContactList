@@ -51,9 +51,15 @@
   background: #e4eaf2;
 }
 
+.contact-form__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .contact-form__save,
 .contact-form__delete {
-  grid-column: 1 / -1;
   justify-self: start;
   padding: 10px 16px;
   border: 0;

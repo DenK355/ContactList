@@ -1,146 +1,148 @@
-import { Component } from "react";
-import "./ContactForm.css";
+import {useEffect, useState} from 'react';
+import './ContactForm.css';
 
-export class ContactForm extends Component {
-  state = {
-    ...this.props.contactForEdit,
-  };
+export function ContactForm(props){
+  const [myState, setMyState] = useState({
+    ...props.contactForEdit,
+  });
 
-  createEmptyContact() {
-    return {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-    };
-  }
-
-  onClearField = (event) => {
-    const { name } = event.target;
-
-    this.setState({
-      [name]: "",
-    });
-  };
-
-  handleInputChange = (event) => {
-    this.setState({
-      [event.target.name]: event.target.value,
-    });
-  };
-
-  static getDerivedStateFromProps(props, state) {
-    if (state.id === props.contactForEdit.id) {
-      return {};
-    }
-    return {
+  useEffect(() => {
+    //eslint-disable-next-line
+    setMyState({
       ...props.contactForEdit,
+    });
+  }, [props.contactForEdit]);
+
+  function createEmptyContact() {
+    return {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
     };
   }
 
-  onFormSubmit = (e) => {
+  const onClearField = (event) => {
+  const { name } = event.target;
+
+  setMyState((prev) => ({
+    ...prev,
+    [name]: '',
+  }));
+};
+
+const handleInputChange = (event) => {
+  setMyState((prev) => ({
+    ...prev,
+    [event.target.name]: event.target.value,
+  }));
+};
+
+  
+
+  const onFormSubmit = (e) => {
     e.preventDefault();
-    this.props.onSubmit({
-      ...this.state,
+    props.onSubmit({
+      ...myState,
     });
-    if (!this.state.id) {
-      this.setState({
-        ...this.createEmptyContact(),
+    if (!myState.id) {
+      setMyState({
+        ...createEmptyContact(),
       });
     }
   };
 
-  onContactDelete = () => {
-    this.props.onDelete(this.state.id);
-    this.setState({
-      ...this.createEmptyContact(),
+  const onContactDelete = () => {
+    props.onDelete(myState.id);
+    setMyState({
+      ...createEmptyContact(),
     });
   };
 
-  render() {
     return (
-      <form className="contact-form" onSubmit={this.onFormSubmit}>
+      <form className='contact-form' onSubmit={onFormSubmit}>
         <input
-          className="contact-form__input"
-          type="text"
-          placeholder="First Name"
-          value={this.state.firstName}
-          name="firstName"
-          onChange={this.handleInputChange}
+          className='contact-form__input'
+          type='text'
+          placeholder='First Name'
+          value={myState.firstName}
+          name='firstName'
+          onChange={handleInputChange}
         />
         <button
-          className="contact-form__clear"
-          type="button"
-          name="firstName"
-          onClick={this.onClearField}
+          className='contact-form__clear'
+          type='button'
+          name='firstName'
+          onClick={onClearField}
         >
           X
         </button>
         <input
-          className="contact-form__input"
-          type="text"
-          placeholder="Last Name"
-          value={this.state.lastName}
-          name="lastName"
-          onChange={this.handleInputChange}
+          className='contact-form__input'
+          type='text'
+          placeholder='Last Name'
+          value={myState.lastName}
+          name='lastName'
+          onChange={handleInputChange}
         />
         <button
-          className="contact-form__clear"
-          type="button"
-          name="lastName"
-          onClick={this.onClearField}
+          className='contact-form__clear'
+          type='button'
+          name='lastName'
+          onClick={onClearField}
         >
           X
         </button>
         <input
-          className="contact-form__input"
-          type="email"
-          placeholder="Email"
-          value={this.state.email}
-          name="email"
-          onChange={this.handleInputChange}
+          className='contact-form__input'
+          type='email'
+          placeholder='Email'
+          value={myState.email}
+          name='email'
+          onChange={handleInputChange}
         />
         <button
-          className="contact-form__clear"
-          type="button"
-          name="email"
-          onClick={this.onClearField}
+          className='contact-form__clear'
+          type='button'
+          name='email'
+          onClick={onClearField}
         >
           X
         </button>
         <input
-          className="contact-form__input"
-          type="text"
-          placeholder="Phone"
-          value={this.state.phone}
-          name="phone"
-          onChange={this.handleInputChange}
+          className='contact-form__input'
+          type='text'
+          placeholder='Phone'
+          value={myState.phone}
+          name='phone'
+          onChange={handleInputChange}
         />
         <button
-          className="contact-form__clear"
-          type="button"
-          name="phone"
-          onClick={this.onClearField}
+          className='contact-form__clear'
+          type='button'
+          name='phone'
+          onClick={onClearField}
         >
           X
         </button>
-        <button className="contact-form__save" type="submit">
-          Save
-        </button>
-        {this.state.id ? (
-          <button
-            className="contact-form__delete"
-            type="button"
-            onClick={this.onContactDelete}
-          >
-            Delete
+        <div className='contact-form__actions'>
+          <button className='contact-form__save' type='submit'>
+            Save
           </button>
-        ) : (
-          ""
-        )}
+          {myState.id ? (
+            <button
+              className='contact-form__delete'
+              type='button'
+              onClick={onContactDelete}
+            >
+              Delete
+            </button>
+          ) : (
+            ''
+          )}
+        </div>
       </form>
     );
   }
-}
 
 export default ContactForm;

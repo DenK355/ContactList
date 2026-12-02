@@ -1,16 +1,17 @@
-import { Component } from "react";
-import ContactForm from "./components/ContactForm/ContactForm";
-import ContactList from "./components/ContactList/ContactList";
-import { nanoid } from "nanoid";
-import "./App.css";
+import { useEffect, useState } from 'react';
+import ContactForm from './components/ContactForm/ContactForm';
+import ContactList from './components/ContactList/ContactList';
+import { nanoid } from 'nanoid';
+import { BeatLoader } from 'react-spinners';
+import './App.css';
 
-class App extends Component {
-  state = {
-    contacts: [],
-    contactForEdit: this.createEmptyContact(),
-  };
 
-  createEmptyContact() {
+function App() {
+  
+  const [contacts, setContacts] = useState([])
+  const [contactForEdit, setContactForEdit] = useState(createEmptyContact())
+
+  function createEmptyContact() {
     return {
       firstName: '',
       lastName: '',
@@ -19,100 +20,91 @@ class App extends Component {
     };
   }
 
-  componentDidMount() {
-    const contacts = JSON.parse(localStorage.getItem("contacts"));
+  useEffect(getFromStorage, [])
+
+  function getFromStorage() {
+    const contacts = JSON.parse(localStorage.getItem('contacts'));
     if (!contacts) {
-      this.setState({
-        contacts: [],
-      });
+      setContacts([]);
     } else {
-      this.setState({
-        contacts: [...contacts],
-      });
+      setContacts(contacts)
     }
   }
 
-  createContact = (contact) => {
+  const createContact = (contact) => {
     contact.id = nanoid();
-    const contacts = [...this.state.contacts, contact];
-    this.saveToStorage(contacts);
-    this.setState({
-      contacts: contacts,
-      contactForEdit: this.createEmptyContact(),
-    });
+    const arrContacts = [...contacts, contact];
+    saveToStorage(arrContacts);
+    setContacts(arrContacts)  
+    setContactForEdit(createEmptyContact())  
   };
 
-  updateContact = (contact) => {
-    this.setState((state) => {
-      const contacts = state.contacts.map((item) => {
+  const updateContact = (contact) => {
+      const arrContacts = contacts.map((item) => {
         return item.id === contact.id ? contact : item;
       });
-      this.saveToStorage(contacts);
-      return {
-        contacts: contacts,
-        contactForEdit: this.createEmptyContact(),
-      };
-    });
+      saveToStorage(arrContacts);
+      setContacts(arrContacts)  
+      setContactForEdit(createEmptyContact()) 
   };
 
-  deleteContact = (id) => {
-  const contacts = this.state.contacts.filter(
+  const deleteContact = (id) => {
+  const arrContacts = contacts.filter(
     (contact) => contact.id !== id
   );
-
-  this.setState((state) => ({
-    contacts,
-    contactForEdit:
-      state.contactForEdit.id === id
-        ? this.createEmptyContact()
-        : state.contactForEdit,
-  }));
-
-  this.saveToStorage(contacts);
+    setContacts(arrContacts) 
+    setContactForEdit(
+        contactForEdit.id === id
+        ? createEmptyContact()
+        : contactForEdit
+      )
+    saveToStorage(arrContacts);
 };
 
-  saveContact = (contact) => {
+  const saveContact = (contact) => {
     if (!contact.id) {
-      this.createContact(contact);
+      createContact(contact);
     } else {
-      this.updateContact(contact);
+      updateContact(contact);
     }
   };
 
-  addNewContact = () => {
-    this.setState({
-      contactForEdit: this.createEmptyContact(),
-    });
+  const addNewContact = () => {
+    setContactForEdit(createEmptyContact()) 
   };
 
-  selectContact = (contact) => {
-    this.setState({
-      contactForEdit: contact,
-    });
+  const selectContact = (contact) => {
+    setContactForEdit(contact) 
   };
 
-  saveToStorage = (contacts) => {
-    localStorage.setItem("contacts", JSON.stringify(contacts));
+  const saveToStorage = (contacts) => {
+    localStorage.setItem('contacts', JSON.stringify(contacts));
   };
 
-  render() {
+ 
     return (
       <>
-        <h1 className="app__title">Contact List</h1>
-        <ContactList
-          contacts={this.state.contacts}
-          onAddContact={this.addNewContact}
-          onDelete={this.deleteContact}
-          onEditContact={this.selectContact}
+        <h1 className='app__title'>Contact List</h1>
+        {
+          contacts.length > 0 ? 
+          <ContactList
+          contacts={contacts}
+          onAddContact={addNewContact}
+          onDelete={deleteContact}
+          onEditContact={selectContact}
         />
+        : 
+        <BeatLoader color='#202b40' />
+        }
+        
         <ContactForm
-          key={this.state.contactForEdit.id}
-          contactForEdit={this.state.contactForEdit}
-          onSubmit={this.saveContact}
-          onDelete={this.deleteContact}
+          key={contactForEdit.id}
+          contactForEdit={contactForEdit}
+          onSubmit={saveContact}
+          onDelete={deleteContact}
         />
       </>
     );
   }
-}
+
 export default App;
