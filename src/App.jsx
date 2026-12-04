@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import ContactForm from './components/ContactForm/ContactForm';
 import ContactList from './components/ContactList/ContactList';
-import { nanoid } from 'nanoid';
+import api from './api/contact-service';
 import { BeatLoader } from 'react-spinners';
 import './App.css';
 
@@ -20,45 +20,57 @@ function App() {
     };
   }
 
-  useEffect(getFromStorage, [])
+  useEffect(() => {
+    api.get('/contacts').then((res) => {
+      if(!res.data) {
+        setContacts([]);
+      } else {
+        setContacts(res.data);
+      }
+    })
+  }, [])
 
-  function getFromStorage() {
-    const contacts = JSON.parse(localStorage.getItem('contacts'));
-    if (!contacts) {
-      setContacts([]);
-    } else {
-      setContacts(contacts)
-    }
-  }
+  // function getFromStorage() {
+  //   const contacts = JSON.parse(localStorage.getItem('contacts'));
+  //   if (!contacts) {
+  //     setContacts([]);
+  //   } else {
+  //     setContacts(contacts)
+  //   }
+  // }
 
   const createContact = (contact) => {
-    contact.id = nanoid();
-    const arrContacts = [...contacts, contact];
-    saveToStorage(arrContacts);
-    setContacts(arrContacts)  
-    setContactForEdit(createEmptyContact())  
+    api.post('/contacts', contact).then((res) => {
+      const arrContacts = [...contacts, res.data];
+      setContacts(arrContacts)  
+      setContactForEdit(createEmptyContact())
+    }).catch((error) => {
+      console.error('Error creating contact:', error);
+    })
   };
 
   const updateContact = (contact) => {
+    api.put(`/contacts/${contact.id}`, contact).then((res) => {
       const arrContacts = contacts.map((item) => {
-        return item.id === contact.id ? contact : item;
-      });
-      saveToStorage(arrContacts);
-      setContacts(arrContacts)  
+        return item.id === contact.id ? res.data : item;
+      })
+      setContacts(arrContacts)
       setContactForEdit(createEmptyContact()) 
+    }).catch((error) => {
+      console.error('Error updating contact:', error);
+    })
+    
   };
 
   const deleteContact = (id) => {
-  const arrContacts = contacts.filter(
-    (contact) => contact.id !== id
-  );
-    setContacts(arrContacts) 
-    setContactForEdit(
-        contactForEdit.id === id
-        ? createEmptyContact()
-        : contactForEdit
-      )
-    saveToStorage(arrContacts);
+
+    api.delete(`/contacts/${id}`).then(() => {
+      const arrContacts = contacts.filter((contact) => contact.id !== id);
+      setContacts(arrContacts);
+      setContactForEdit(createEmptyContact());
+    }).catch((error) => {
+      console.error('Error deleting contact:', error);
+    });
 };
 
   const saveContact = (contact) => {
@@ -75,10 +87,6 @@ function App() {
 
   const selectContact = (contact) => {
     setContactForEdit(contact) 
-  };
-
-  const saveToStorage = (contacts) => {
-    localStorage.setItem('contacts', JSON.stringify(contacts));
   };
 
  
